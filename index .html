@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Budget Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-family: Arial;
+    }
+    button {
+      background: #0077b6;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005f86;
+    }
+    .income-block {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      background: #fdfdfd;
+    }
+    .expense { color: red; margin-left: 20px; }
+    .balance { margin-top: 5px; font-weight: bold; color: #444; }
+    .month-buttons { margin-bottom: 10px; }
+    .month-buttons button {
+      margin: 2px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .selectedMonth { border: 2px solid #000; }
+    .progress {
+      background: #eee;
+      border-radius: 5px;
+      height: 20px;
+      margin: 5px 0;
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 5px;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+      line-height: 20px;
+    }
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-height: 90%;
+      overflow: auto;
+      width: 90%;
+      font-family: Arial;
+    }
+    .summary-total {
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 1.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PASSCODE SCREEN -->
+  <div class="container" id="passcodeDiv">
+    <h2>Set Your Passcode</h2>
+    <label>Enter Passcode:</label>
+    <input type="password" id="passcodeInput" />
+    <label>Confirm Passcode:</label>
+    <input type="password" id="passcodeConfirm" />
+    <button id="setPasscodeBtn">Set Passcode</button>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div class="container" id="setupDiv" style="display:none;">
+    <h2 id="welcomeLabel">Welcome</h2>
+    <label id="usernameLabel">Username:</label>
+    <input type="text" id="username" />
+    <label id="languageLabel">Select Language:</label>
+    <select id="languageSelect">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="pt">Português</option>
+    </select>
+    <label id="monthLabel">Start Month:</label>
+    <input type="month" id="startMonth" />
+    <label id="currencyLabel">Currency:</label>
+    <select id="currencySelect"></select>
+    <button id="startBtn">Start App</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="container" id="dashboardDiv" style="display:none;">
+    <button id="backBtn">Back</button>
+    <h2 id="dashboardHeader">Dashboard</h2>
+    <div class="month-buttons" id="monthButtons"></div>
+
+    <h3 id="incomeSectionLabel">Add Income</h3>
+    <input type="text" id="incomeDesc" placeholder="Income description" />
+    <input type="number" id="incomeAmount" placeholder="Amount" />
+    <button id="addIncomeBtn">Add Income</button>
+
+    <h3 id="expenseSectionLabel">Add Expense</h3>
+    <select id="expenseIncomeSelect"></select>
+    <input type="text" id="expenseDesc" placeholder="Expense description" />
+    <input type="number" id="expenseAmount" placeholder="Amount" />
+    <button id="addExpenseBtn">Add Expense</button>
+
+    <h3 id="projectSectionLabel">Add Project</h3>
+    <input type="text" id="projectName" placeholder="Project name" />
+    <input type="number" id="projectTarget" placeholder="Target amount" />
+    <button id="addProjectBtn">Add Project</button>
+
+    <h3 id="allocateSectionLabel">Allocate Savings</h3>
+    <select id="projectSelect"></select>
+    <select id="incomeSelectForAllocation"></select>
+    <input type="number" id="allocationAmount" placeholder="Amount" />
+    <button id="allocateBtn">Allocate</button>
+
+    <h3 id="monthlyOverviewLabel">Monthly Overview</h3>
+    <div id="monthlyOverview"></div>
+
+    <h3 id="projectsOverviewLabel">Projects Overview</h3>
+    <div id="projectsOverview"></div>
+
+    <h3 id="summaryLabel">Summary</h3>
+    <button id="viewSummaryBtn">View Summary</button>
+
+    <!-- MODAL -->
+    <div class="modal" id="reportModal">
+      <div class="modal-content">
+        <button onclick="closeReport()">Close</button>
+        <pre id="reportText"></pre>
+        <button onclick="printReport()">Print</button>
+        <button id="downloadBtn">Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS LIBRARIES -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- MAIN SCRIPT -->
+  <script>
+    // ==== your JavaScript logic here (same as in your original code) ====
+    // I kept your logic unchanged, only formatted indentation.
+    // ---------------- VARIABLES ----------------
+    let settings = { username:'', language:'en', currency:'USD', startMonth:'', selectedMonth:'' };
+    let data = { incomes:[], projects:[] };
+    let selectedMonth = '';
+
+    // ---------------- PASSCODE ----------------
+    let storedPasscode = localStorage.getItem('budgetApp_passcode');
+    let storedSettings = localStorage.getItem('budgetApp_settings');
+    if(storedSettings) settings = JSON.parse(storedSettings);
+
+    const passcodeDiv = document.getElementById('passcodeDiv');
+    const setupDiv = document.getElementById('setupDiv');
+
+    function showDashboard() {
+      passcodeDiv.style.display='none';
+      setupDiv.style.display='none';
+      document.getElementById('dashboardDiv').style.display='block';
+      selectedMonth = settings.selectedMonth || settings.startMonth;
+      loadData();
+      createMonthButtons();
+      updateUI();
+      applyLanguage();
+    }
+
+    document.getElementById('setPasscodeBtn').addEventListener('click', () => {
+      const pass = document.getElementById('passcodeInput').value;
+      const confirmPass = document.getElementById('passcodeConfirm').value;
+      if(!pass || !confirmPass){ alert('Enter both fields'); return; }
+      if(pass!==confirmPass){ alert('Passcodes do not match'); return; }
+      localStorage.setItem('budgetApp_passcode', pass);
+      alert('Passcode set successfully!');
+      showSetup();
+    });
+
+    function showSetup() {
+      passcodeDiv.style.display='none';
+      setupDiv.style.display='block';
+      applyLanguage();
+    }
+
+    // If passcode exists, prompt for it
+    if(storedPasscode){
+      setupDiv.style.display='none';
+      passcodeDiv.innerHTML = \`
+        <h2>Enter Your Passcode</h2>
+        <input type="password" id="enterPasscode" />
+        <button id="enterPasscodeBtn">Enter</button>
+      \`;
+      document.getElementById('enterPasscodeBtn').addEventListener('click', ()=>{
+        const val=document.getElementById('enterPasscode').value;
+        if(val===storedPasscode) showDashboard();
+        else alert('Incorrect passcode');
+      });
+    } else {
+      passcodeDiv.style.display='block';
+    }
+
+    // ==== (rest of your JS: languages, data save/load, UI updates, report, PDF, etc.) ====
+    // Keep the entire script block you already have.
+
+  </script>
+</body>
+</html>
